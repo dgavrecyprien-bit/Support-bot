@@ -1,0 +1,136 @@
+
+require('dotenv').config();
+
+const {
+  Client,
+  GatewayIntentBits,
+  Events,
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ChannelType,
+  PermissionFlagsBits
+} = require('discord.js');
+
+const { commands } = require('./commands');
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds]
+});
+
+client.once(Events.ClientReady, () => {
+  console.log(`Support-Bot connecté : ${client.user.tag}`);
+});
+
+client.on(Events.InteractionCreate, async interaction => {
+  try {
+    if (interaction.isChatInputCommand()) {
+      const command = interaction.commandName;
+
+      if (command === 'ping') {
+        return interaction.reply({
+          content: `Pong ! ${client.ws.ping} ms`,
+          ephemeral: true
+        });
+      }
+
+      if (command === 'help') {
+        const embed = new EmbedBuilder()
+          .setTitle('SUPPORT-BOT')
+          .setDescription('Voici les commandes disponibles.')
+          .setColor(0x5865F2);
+
+        for (const [category, names] of Object.entries({
+          moderation: commands.filter(c => c.category === 'moderation').map(c => c.name),
+          tickets: commands.filter(c => c.category === 'tickets').map(c => c.name),
+          administration: commands.filter(c => c.category === 'administration').map(c => c.name),
+          community: commands.filter(c => c.category === 'community').map(c => c.name),
+          utilities: commands.filter(c => c.category === 'utilities').map(c => c.name)
+        })) {
+          embed.addFields({
+            name: category.toUpperCase(),
+            value: names.map(n => `/${n}`).join(', ')
+          });
+        }
+
+        return interaction.reply({
+          embeds: [embed],
+          ephemeral: true
+        });
+      }
+
+      if (command === 'ticket-panel') {
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId('open_ticket')
+            .setLabel('Ouvrir un ticket')
+            .setStyle(ButtonStyle.Primary)
+        );
+
+        return interaction.reply({
+          embeds: [
+            new EmbedBuilder()
+              .setTitle('SUPPORT-BOT')
+              .setDescription('Clique sur le bouton pour contacter notre équipe.')
+              .setColor(0x5865F2)
+          ],
+          components: [row]
+        });
+      }
+
+      return interaction.reply({
+        content: `La commande /${command} est enregistrée. Son fonctionnement complet sera ajouté progressivement.`,
+        ephemeral: true
+      });
+    }
+
+    if (interaction.isButton() && interaction.customId === 'open_ticket') {
+      const channel = await interaction.guild.channels.create({
+        name: `ticket-${interaction.user.username}`,
+        type: ChannelType.GuildText,
+        permissionOverwrites: [
+          {
+            id: interaction.guild.id,
+            deny: [PermissionFlagsBits.ViewChannel]
+          },
+          {
+            id: interaction.user.id,
+            allow: [
+              PermissionFlagsBits.ViewChannel,
+              PermissionFlagsBits.SendMessages
+            ]
+          },
+          {
+            id: client.user.id,
+            allow: [
+              PermissionFlagsBits.ViewChannel,
+              PermissionFlagsBits.SendMessages,
+              PermissionFlagsBits.ManageChannels
+            ]
+          }
+        ]
+      });
+
+      await channel.send(
+        `Bienvenue <@${interaction.user.id}> ! Explique ta demande ici.`
+      );
+
+      return interaction.reply({
+        content: `Ton ticket est créé : ${channel}`,
+        ephemeral: true
+      });
+    }
+  } catch (error) {
+    console.error(error);
+
+    if (!interaction.replied) {
+      await interaction.reply({
+        content: 'Une erreur est survenue.',
+        ephemeral: true
+      }).catch(() => {});
+    }
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);
