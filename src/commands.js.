@@ -1,0 +1,50 @@
+
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
+const categories = {
+  moderation: [
+    'ban', 'kick', 'timeout', 'untimeout', 'warn',
+    'warnings', 'clear', 'purge', 'slowmode', 'lock',
+    'unlock', 'hide', 'unhide', 'nick', 'unban',
+    'softban', 'modlog', 'clear-warnings'
+  ],
+  tickets: [
+    'ticket-panel', 'ticket-add', 'ticket-remove',
+    'ticket-close', 'ticket-claim', 'ticket-rename',
+    'ticket-transcript', 'ticket-reopen', 'ticket-stats',
+    'ticket-setup'
+  ],
+  administration: [
+    'serverinfo', 'userinfo', 'roleinfo', 'channelinfo',
+    'botinfo', 'setlogs', 'setwelcome', 'setleave',
+    'setautorole', 'config'
+  ],
+  community: [
+    'announce', 'poll', 'suggest', 'event', 'giveaway',
+    'giveaway-end', 'level', 'rank', 'leaderboard',
+    'profile', 'rep', 'birthday'
+  ],
+  utilities: [
+    'ping', 'help', 'about', 'say', 'embed',
+    'calculate', 'choose', 'roll', 'coinflip',
+    'remind', 'afk', 'avatar'
+  ]
+};
+
+const commands = [];
+
+for (const [category, names] of Object.entries(categories)) {
+  for (const name of names) {
+    const data = new SlashCommandBuilder()
+      .setName(name)
+      .setDescription(`Commande Support-Bot : ${name}`);
+
+    commands.push({
+      data,
+      category,
+      name
+    });
+  }
+}
+
+module.exports = { commands };
