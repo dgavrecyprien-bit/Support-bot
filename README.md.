@@ -1,0 +1,18 @@
+# 🤖 Support-Bot
+
+Bot Discord de support et de gestion de serveur.
+
+## Fonctionnalités
+
+- Système de tickets
+- Commande /help
+- Commande /ping
+- Panel de support
+- Commandes de modération
+- Commandes d'administration
+
+## Installation
+
+```bash
+npm install
+npm start
